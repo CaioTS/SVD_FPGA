@@ -52,7 +52,9 @@ mu          = 0.01    # LMS step size
 
 # Delay of the paths (samples). The first n_delay samples of the impulse
 # responses do not follow the sum of exponentials h[n] = sum c_k z_k^n, so
-# they add up to n_delay extra singular values (rank <= 2M + n_delay).
+# they add up to n_delay extra singular values in the Hankel matrix
+# (rank <= 2M + n_delay); in the stacked matrix the head falls in column 0
+# (n_delay <= R), so it adds at most one (rank <= 2M + 1).
 # They are NOT zero (h[1] is large, specially in the feedback path), so they
 # cannot just be dropped: they are kept as a short direct FIR ("head") and the
 # SVD is applied only to the tail h[n_delay:], delayed by n_delay samples:
@@ -102,6 +104,13 @@ class HeadTailFilter:
 
     def filter(self, x):
         return np.array([self.filterstep(xn) for xn in x])
+
+
+def fir_ref_length(n):
+    """Length of the reference FIR for an n-tap design: n_delay head taps plus
+    the R*C tail taps chosen by choose_RC ("extend" may take a few more true
+    samples than n). The FIR is compared with the same taps the FIR-SVD has."""
+    return n_delay + choose_RC(n - n_delay, rc_mode, rc_max_ratio, verbose=False)[2]
 
 
 def head_resources(d):
@@ -365,7 +374,7 @@ save_fig(fig, "figs/S_values_comp.pdf")
 svd_mem, svd_coefs, svd_ops = calc_svd_utilizations(C, R)
 h_mem, h_coefs, h_ops = head_resources(n_delay)   # n_delay-tap direct FIR head
 svd_mem, svd_coefs, svd_ops = svd_mem + h_mem, svd_coefs + h_coefs, svd_ops + h_ops
-fir_mem, fir_coefs, fir_ops = calc_fir_utilization(len_filter)
+fir_mem, fir_coefs, fir_ops = calc_fir_utilization(len_total)   # same taps as the FIR-SVD
 
 # Compression rates
 mem_compression_exp   = (1 - svd_mem   / fir_mem)   * 100
@@ -423,7 +432,7 @@ for n in N:
     svd_mems_teo[N == n]  += head_resources(n_delay)[0]   # n_delay-tap head
     svd_coefs_teo[N == n] += head_resources(n_delay)[1]
     svd_ops_teo[N == n]   += head_resources(n_delay)[2]
-    fir_mems_teo[N == n],fir_coefs_teo[N == n], fir_ops_teo[N == n] = calc_fir_utilization(n)
+    fir_mems_teo[N == n],fir_coefs_teo[N == n], fir_ops_teo[N == n] = calc_fir_utilization(fir_ref_length(n))
 # %%
 compression_coefs = 100 * (1 - svd_coefs_teo/fir_coefs_teo)
 compression_mems  = 100 * (1 - svd_mems_teo /fir_mems_teo)
@@ -485,7 +494,7 @@ N = np.arange(500, 4600, 100)   # covers the three thresholds (up to N_1% = 4229
 # SVD part models n - n_delay coefficients; the n_delay-tap head is added on top
 svd = np.array([calc_svd_utilizations_teo(n - n_delay, N_branches, rc_mode, rc_max_ratio) for n in N])  # (len(N), 3)
 svd = svd + np.array(head_resources(n_delay))
-fir = np.array([calc_fir_utilization(n) for n in N])
+fir = np.array([calc_fir_utilization(fir_ref_length(n)) for n in N])
 
 svd_mems_teo, svd_coefs_teo, svd_ops_teo = svd.T
 fir_mems_teo, fir_coefs_teo, fir_ops_teo = fir.T
@@ -500,7 +509,7 @@ utilizations = {}
 for thresh, n in N_patamars.items(): 
     m_svd,  c_svd, o_svd = np.add(calc_svd_utilizations_teo(n - n_delay, N_branches, rc_mode, rc_max_ratio),
                                   head_resources(n_delay))
-    m_fir , c_fir, o_fir = calc_fir_utilization(n)
+    m_fir , c_fir, o_fir = calc_fir_utilization(fir_ref_length(n))
     utilizations[thresh] = {
         "Coefficients": 100 * (1 -  c_svd/c_fir), 
         "Memory":       100 * (1 - m_svd/m_fir), 
@@ -814,6 +823,28 @@ fig.update_layout(xaxis_title="Comprimento da cabeça d (amostras)",
                   yaxis_title=f"SER do FIR-SVD com {B_test} ramos (dB)",
                   template="plotly_white", width=750, height=450)
 save_fig(fig, "figs/snr_delay.pdf")
+
+# --- Stacked matrix (R x C of the filter) with the head included vs separated ---
+# With the head included (d = 0) the head does not take one isolated singular
+# value: all singular values change and there is no clear drop after 2M. With
+# the head separated (tail h[n_delay:]) the drop after 2M = B_test is exact.
+fig = make_subplots(rows=1, cols=2, shared_yaxes=True,
+                    subplot_titles=[path_pt[name] for name in paths])
+for col, (name, h_long) in enumerate(paths.items(), 1):
+    for d_, label, color, dash in ((0, "Cabeça incluída (d = 0)", "#E8833A", "dash"),
+                                   (n_delay, f"Cabeça separada (d = {n_delay})", "#1D9E75", "solid")):
+        S_hd = np.linalg.svd(format_W(h_long[d_:d_ + R_rows * C_cols], C_cols), compute_uv=False)
+        S_hd = S_hd[:12] / S_hd[0]
+        fig.add_trace(go.Scatter(x=np.arange(1, len(S_hd) + 1), y=S_hd, mode="lines+markers",
+                                 name=label, legendgroup=label, showlegend=(col == 1),
+                                 line=dict(color=color, dash=dash, width=2),
+                                 marker=dict(color=color)), row=1, col=col)
+    fig.add_vline(x=B_test, line=dict(color="gray", dash="dot"), row=1, col=col)
+fig.update_yaxes(type="log", range=[-17, 0.5])
+fig.update_yaxes(title_text="σ<sub>k</sub> / σ<sub>1</sub>", row=1, col=1)
+fig.update_xaxes(title_text="Índice k")
+fig.update_layout(template="plotly_white", width=1000, height=450)
+save_fig(fig, "figs/S_values_head_stacked.pdf")
 
 
 # %%
