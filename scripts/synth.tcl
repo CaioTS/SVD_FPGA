@@ -9,6 +9,12 @@ set WIDTH 16
 set B      2
 set C      64
 set R      101
+# Output shifts (L-infinity scaling, python/aux_functions.py:linf_svd_shifts).
+# For WIDTH = 8 use weights/svd_scaling.svh (VT 1, US 18). The values below are
+# for WIDTH = 16, computed with the 8-bit weights scaled by 2^8 (approximation
+# until 16-bit weights are generated). They only change which bits are wired out.
+set OUT_SHIFT_VT 1
+set OUT_SHIFT_US 34
 
 # Design setting for FIR filter
 #set WIDTH 16
@@ -34,6 +40,8 @@ synth_design -top $TOP -part $PART \
 -generic B=$B \
 -generic C=$C \
 -generic R=$R \
+-generic OUT_SHIFT_VT=$OUT_SHIFT_VT \
+-generic OUT_SHIFT_US=$OUT_SHIFT_US \
 {*}$opts
 #synth_design -top $TOP -part $PART -flatten_hierarchy none
 

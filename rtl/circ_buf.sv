@@ -111,7 +111,7 @@ module circ_buf #(
     
                 WRITE: begin
                     ram_ptr <= wr_ptr;
-                    wr_ptr  <= (wr_ptr + 1) % DEPTH;
+                    wr_ptr  <= (wr_ptr == DEPTH - 1) ? '0 : wr_ptr + 1'b1;   // compare-and-wrap (no modulo)
                     ram_wr_en <= 1; 
                 end
             endcase

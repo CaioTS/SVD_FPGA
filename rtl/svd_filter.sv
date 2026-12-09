@@ -2,7 +2,11 @@ module svd_filter #(
     parameter WIDTH = 16,
     parameter B     = 2,   // branches
     parameter C     = 81,  // Vt columns  (x buffer depth)
-    parameter R     = 80  // Us rows     (m buffer depth)
+    parameter R     = 80, // Us rows     (m buffer depth)
+    // Output scaling of each stage (L-infinity scaling, generated together with the
+    // weights in weights/svd_scaling.svh by python/aux_functions.py:linf_svd_shifts)
+    parameter OUT_SHIFT_VT = 0,
+    parameter OUT_SHIFT_US = 0
 )(
     input  clk,
     input  reset,
@@ -10,6 +14,7 @@ module svd_filter #(
     input  [WIDTH-1:0] x,
     output [WIDTH-1:0] y,
     output y_done,
+    output y_sat,      // 1 if any stage saturated while computing this y (valid with y_done)
 
     input load_weight,
     input [WIDTH -1: 0] weight,
@@ -67,12 +72,15 @@ module svd_filter #(
         .read_done(read_done)
     );
 
-   logic signed  [WIDTH - 1: 0] y_0;
+   logic signed [WIDTH : 0] y_0;      // WIDTH+1 bits
+   logic y_0_sat;
    logic y_0_done;
    branch #(
     .WIDTH(WIDTH),
     .C    (C),  // Vt columns  (x buffer depth)
-    .R    (R)  // Us rows     (m buffer depth)
+    .R    (R), // Us rows     (m buffer depth)
+    .OUT_SHIFT_VT(OUT_SHIFT_VT),
+    .OUT_SHIFT_US(OUT_SHIFT_US)
    )
     b_0(
         .clk(clk),
@@ -82,6 +90,7 @@ module svd_filter #(
         .x_wr_en(x_wr_en),
         .y(y_0),
         .y_done(y_0_done),
+        .y_sat(y_0_sat),
 
         .load_weight(load_weight &  ~load_weight_addr[$left(load_weight_addr)]),
         .weight(weight),
@@ -91,13 +100,16 @@ module svd_filter #(
 );
 
 
-   logic signed [WIDTH - 1: 0] y_1;
+   logic signed [WIDTH : 0] y_1;      // WIDTH+1 bits
+   logic y_1_sat;
    logic y_1_done;
    
    branch #(
     .WIDTH(WIDTH),
     .C    (C),  // Vt columns  (x buffer depth)
-    .R    (R)  // Us rows     (m buffer depth)
+    .R    (R), // Us rows     (m buffer depth)
+    .OUT_SHIFT_VT(OUT_SHIFT_VT),
+    .OUT_SHIFT_US(OUT_SHIFT_US)
    )
     b_1(
         .clk(clk),
@@ -107,28 +119,42 @@ module svd_filter #(
         .x_wr_en(x_wr_en),
         .y(y_1),
         .y_done(y_1_done),
+        .y_sat(y_1_sat),
 
         .load_weight((load_weight & load_weight_addr[$left(load_weight_addr)])),
         .weight(weight),
         .load_weight_addr(load_weight_addr[$left(load_weight_addr) - 1 : 0])
 );
 
-logic [8:0] y_sum;
-logic y_done_reg;
+// Branch sum: exact in WIDTH+2 bits, then saturated to WIDTH.
+// OUT_SHIFT_US is chosen so the L-infinity bound of the total filter fits WIDTH
+// bits (each branch output has one extra bit), so the final saturation only acts
+// on inputs that exceed the sinusoidal bound.
+localparam logic signed [WIDTH+1:0] Y_MAX = (1 <<< (WIDTH-1)) - 1;
+localparam logic signed [WIDTH+1:0] Y_MIN = -(1 <<< (WIDTH-1));
+logic signed [WIDTH+1:0] y_sum;
+logic signed [WIDTH-1:0] y_reg;
+logic y_done_reg, y_sat_reg;
+always_comb y_sum = y_0 + y_1;   // both signed -> sign-extended to WIDTH+2
 always_ff @ (posedge clk or negedge reset) begin
     if (~reset) begin
         y_done_reg <= 1'b0;
-        y_sum <= 8'h0;
+        y_sat_reg  <= 1'b0;
+        y_reg      <= '0;
     end
 
     else if (y_0_done & y_1_done) begin
-        y_sum <= y_0 + y_1;
-        y_done_reg <=1'b1;
+        if (y_sum > Y_MAX)      y_reg <= Y_MAX[WIDTH-1:0];
+        else if (y_sum < Y_MIN) y_reg <= Y_MIN[WIDTH-1:0];
+        else                    y_reg <= y_sum[WIDTH-1:0];
+        y_sat_reg  <= y_0_sat | y_1_sat | (y_sum > Y_MAX) | (y_sum < Y_MIN);
+        y_done_reg <= 1'b1;
     end
     else y_done_reg <= 1'b0;
 
-end 
+end
 
-assign y = y_sum[8:1];
+assign y = y_reg;
+assign y_sat = y_sat_reg;
 assign y_done = y_done_reg;
 endmodule

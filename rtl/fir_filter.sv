@@ -2,14 +2,17 @@ module fir_filter #(
     parameter WIDTH = 16,
     parameter B     = 2,   // branches
     parameter C     = 80,  // Vt columns  (x buffer depth)
-    parameter R     = 80  // Us rows     (m buffer depth)
+    parameter R     = 80, // Us rows     (m buffer depth)
+    // Output scaling (L-infinity), generated in weights/fir_scaling.svh
+    parameter OUT_SHIFT = 0
 )(
     input  clk,
     input  reset,
     input  x_clk,
     input  [WIDTH-1:0] x,
     output [WIDTH-1:0] y,
-    output signed y_done,
+    output y_done,
+    output y_sat,      // 1 if y was saturated (valid with y_done)
 
     input load_weight,
     input [WIDTH -1: 0] weight,
@@ -70,8 +73,10 @@ module fir_filter #(
 
     multiplier #(
         .N(C*R),
-        .WIDTH(WIDTH),
-        .GUARD(0)
+        .X_WIDTH(WIDTH),
+        .W_WIDTH(WIDTH),
+        .Y_WIDTH(WIDTH),
+        .OUT_SHIFT(OUT_SHIFT)
     ) FIR_mult
     (
         .clk(clk),
@@ -80,6 +85,7 @@ module fir_filter #(
         //.A(W),
         .X(x_dout),
         .Y(y),
+        .sat(y_sat),
         .calc_done(y_done),
 
         .load_weight(load_weight),

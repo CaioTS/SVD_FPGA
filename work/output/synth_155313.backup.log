@@ -1,0 +1,522 @@
+#-----------------------------------------------------------
+# Vivado v2025.2 (64-bit)
+# SW Build 6299465 on Fri Nov 14 12:34:56 MST 2025
+# IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+# SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+# Start of session at: Tue Dec  8 22:37:03 2026
+# Process ID         : 155313
+# Current directory  : /home/caio/Documents/Mestrado/SVD_FPGA/work
+# Command line       : vivado -mode batch -source ../scripts/synth.tcl -log output/synth.log -journal output/synth.jou
+# Log file           : /home/caio/Documents/Mestrado/SVD_FPGA/work/output/synth.log
+# Journal file       : /home/caio/Documents/Mestrado/SVD_FPGA/work/output/synth.jou
+# Running On         : caio
+# Platform           : Ubuntu
+# Operating System   : Ubuntu 24.04.5 LTS
+# Processor Detail   : AMD Ryzen 5 4600H with Radeon Graphics
+# CPU Frequency      : 3990.817 MHz
+# CPU Physical cores : 6
+# CPU Logical cores  : 12
+# Host memory        : 7706 MB
+# Swap memory        : 4294 MB
+# Total Virtual      : 12001 MB
+# Available Virtual  : 5917 MB
+#-----------------------------------------------------------
+source ../scripts/synth.tcl
+# set PART    "xc7z007sclg225-2"
+# set TOP     "svd_filter"    
+# set RTL_DIR "../rtl"
+# set OUT_DIR "./output"
+# set WIDTH 16
+# set B      2
+# set C      64
+# set R      101
+# set OUT_SHIFT_VT 1
+# set OUT_SHIFT_US 34
+# set opts "-flatten_hierarchy none"
+# file mkdir $OUT_DIR
+# read_verilog -sv [glob $RTL_DIR/*.sv]
+# read_xdc ../constraints/Zybo-Z7-Master.xdc
+# synth_design -top $TOP -part $PART \
+# -generic WIDTH=$WIDTH \
+# -generic B=$B \
+# -generic C=$C \
+# -generic R=$R \
+# -generic OUT_SHIFT_VT=$OUT_SHIFT_VT \
+# -generic OUT_SHIFT_US=$OUT_SHIFT_US \
+# {*}$opts
+Command: synth_design -top svd_filter -part xc7z007sclg225-2 -generic WIDTH=16 -generic B=2 -generic C=64 -generic R=101 -generic OUT_SHIFT_VT=1 -generic OUT_SHIFT_US=34 -flatten_hierarchy none
+Starting synth_design
+Attempting to get a license for feature 'Synthesis' and/or device 'xc7z007s'
+INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7z007s'
+INFO: [Device 21-403] Loading part xc7z007sclg225-2
+INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 7 processes.
+INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
+INFO: [Synth 8-7075] Helper process launched with PID 155375
+---------------------------------------------------------------------------------
+Starting RTL Elaboration : Time (s): cpu = 00:00:05 ; elapsed = 00:00:05 . Memory (MB): peak = 2209.609 ; gain = 484.125 ; free physical = 174 ; free virtual = 3487
+---------------------------------------------------------------------------------
+INFO: [Synth 8-6157] synthesizing module 'svd_filter' [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/svd_filter.sv:1]
+	Parameter WIDTH bound to: 16 - type: integer 
+	Parameter B bound to: 2 - type: integer 
+	Parameter C bound to: 64 - type: integer 
+	Parameter R bound to: 101 - type: integer 
+	Parameter OUT_SHIFT_VT bound to: 1 - type: integer 
+	Parameter OUT_SHIFT_US bound to: 34 - type: integer 
+INFO: [Synth 8-6157] synthesizing module 'circ_buf' [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/circ_buf.sv:12]
+	Parameter WIDTH bound to: 16 - type: integer 
+	Parameter DEPTH bound to: 6464 - type: integer 
+INFO: [Synth 8-6157] synthesizing module 'ram' [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/ram.sv:1]
+	Parameter WIDTH bound to: 16 - type: integer 
+	Parameter DEPTH bound to: 6464 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'ram' (0#1) [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/ram.sv:1]
+INFO: [Synth 8-155] case statement is not full and has no default [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/circ_buf.sv:94]
+INFO: [Synth 8-6155] done synthesizing module 'circ_buf' (0#1) [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/circ_buf.sv:12]
+INFO: [Synth 8-6157] synthesizing module 'sparser' [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/sparser.sv:1]
+	Parameter N bound to: 64 - type: integer 
+	Parameter DELTA bound to: 101 - type: integer 
+INFO: [Synth 8-155] case statement is not full and has no default [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/sparser.sv:84]
+INFO: [Synth 8-6155] done synthesizing module 'sparser' (0#1) [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/sparser.sv:1]
+INFO: [Synth 8-6157] synthesizing module 'branch' [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/branch.sv:1]
+	Parameter WIDTH bound to: 16 - type: integer 
+	Parameter C bound to: 64 - type: integer 
+	Parameter R bound to: 101 - type: integer 
+	Parameter OUT_SHIFT_VT bound to: 1 - type: integer 
+	Parameter OUT_SHIFT_US bound to: 34 - type: integer 
+INFO: [Synth 8-6157] synthesizing module 'multiplier' [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/multiplier.sv:1]
+	Parameter N bound to: 64 - type: integer 
+	Parameter X_WIDTH bound to: 16 - type: integer 
+	Parameter W_WIDTH bound to: 16 - type: integer 
+	Parameter Y_WIDTH bound to: 32 - type: integer 
+	Parameter OUT_SHIFT bound to: 1 - type: integer 
+INFO: [Synth 8-155] case statement is not full and has no default [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/multiplier.sv:111]
+INFO: [Synth 8-6157] synthesizing module 'ram__parameterized0' [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/ram.sv:1]
+	Parameter WIDTH bound to: 16 - type: integer 
+	Parameter DEPTH bound to: 64 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'ram__parameterized0' (0#1) [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/ram.sv:1]
+INFO: [Synth 8-6155] done synthesizing module 'multiplier' (0#1) [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/multiplier.sv:1]
+INFO: [Synth 8-6157] synthesizing module 'circ_buf__parameterized0' [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/circ_buf.sv:12]
+	Parameter WIDTH bound to: 32 - type: integer 
+	Parameter DEPTH bound to: 101 - type: integer 
+INFO: [Synth 8-6157] synthesizing module 'ram__parameterized1' [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/ram.sv:1]
+	Parameter WIDTH bound to: 32 - type: integer 
+	Parameter DEPTH bound to: 101 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'ram__parameterized1' (0#1) [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/ram.sv:1]
+INFO: [Synth 8-155] case statement is not full and has no default [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/circ_buf.sv:94]
+INFO: [Synth 8-6155] done synthesizing module 'circ_buf__parameterized0' (0#1) [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/circ_buf.sv:12]
+INFO: [Synth 8-6157] synthesizing module 'sparser__parameterized0' [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/sparser.sv:1]
+	Parameter N bound to: 101 - type: integer 
+	Parameter DELTA bound to: 1 - type: integer 
+INFO: [Synth 8-155] case statement is not full and has no default [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/sparser.sv:84]
+INFO: [Synth 8-6155] done synthesizing module 'sparser__parameterized0' (0#1) [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/sparser.sv:1]
+INFO: [Synth 8-6157] synthesizing module 'multiplier__parameterized0' [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/multiplier.sv:1]
+	Parameter N bound to: 101 - type: integer 
+	Parameter X_WIDTH bound to: 32 - type: integer 
+	Parameter W_WIDTH bound to: 16 - type: integer 
+	Parameter Y_WIDTH bound to: 17 - type: integer 
+	Parameter OUT_SHIFT bound to: 34 - type: integer 
+INFO: [Synth 8-155] case statement is not full and has no default [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/multiplier.sv:111]
+INFO: [Synth 8-6157] synthesizing module 'ram__parameterized2' [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/ram.sv:1]
+	Parameter WIDTH bound to: 16 - type: integer 
+	Parameter DEPTH bound to: 101 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'ram__parameterized2' (0#1) [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/ram.sv:1]
+INFO: [Synth 8-6155] done synthesizing module 'multiplier__parameterized0' (0#1) [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/multiplier.sv:1]
+INFO: [Synth 8-6155] done synthesizing module 'branch' (0#1) [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/branch.sv:1]
+INFO: [Synth 8-6155] done synthesizing module 'svd_filter' (0#1) [/home/caio/Documents/Mestrado/SVD_FPGA/rtl/svd_filter.sv:1]
+WARNING: [Synth 8-7129] Port x_clk in module branch is either unconnected or has no load
+---------------------------------------------------------------------------------
+Finished RTL Elaboration : Time (s): cpu = 00:00:06 ; elapsed = 00:00:07 . Memory (MB): peak = 2298.547 ; gain = 573.062 ; free physical = 148 ; free virtual = 3362
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:06 ; elapsed = 00:00:07 . Memory (MB): peak = 2316.359 ; gain = 590.875 ; free physical = 145 ; free virtual = 3358
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:06 ; elapsed = 00:00:07 . Memory (MB): peak = 2316.359 ; gain = 590.875 ; free physical = 145 ; free virtual = 3359
+---------------------------------------------------------------------------------
+Netlist sorting complete. Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.02 . Memory (MB): peak = 2316.359 ; gain = 0.000 ; free physical = 139 ; free virtual = 3374
+INFO: [Project 1-570] Preparing netlist for logic optimization
+
+Processing XDC Constraints
+Initializing timing engine
+Parsing XDC File [/home/caio/Documents/Mestrado/SVD_FPGA/constraints/Zybo-Z7-Master.xdc]
+Finished Parsing XDC File [/home/caio/Documents/Mestrado/SVD_FPGA/constraints/Zybo-Z7-Master.xdc]
+Completed Processing XDC Constraints
+
+Netlist sorting complete. Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00 . Memory (MB): peak = 2427.098 ; gain = 0.000 ; free physical = 120 ; free virtual = 3360
+INFO: [Project 1-111] Unisim Transformation Summary:
+No Unisim elements were transformed.
+
+Constraint Validation Runtime : Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.02 . Memory (MB): peak = 2427.133 ; gain = 0.000 ; free physical = 120 ; free virtual = 3362
+---------------------------------------------------------------------------------
+Finished Constraint Validation : Time (s): cpu = 00:00:13 ; elapsed = 00:00:14 . Memory (MB): peak = 2427.133 ; gain = 701.648 ; free physical = 165 ; free virtual = 3322
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Loading Part and Timing Information
+---------------------------------------------------------------------------------
+Loading part: xc7z007sclg225-2
+---------------------------------------------------------------------------------
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:13 ; elapsed = 00:00:14 . Memory (MB): peak = 2435.102 ; gain = 709.617 ; free physical = 164 ; free virtual = 3321
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying 'set_property' XDC Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:13 ; elapsed = 00:00:14 . Memory (MB): peak = 2435.102 ; gain = 709.617 ; free physical = 163 ; free virtual = 3321
+---------------------------------------------------------------------------------
+INFO: [Synth 8-802] inferred FSM for state register 'current_state_reg' in module 'circ_buf'
+INFO: [Synth 8-802] inferred FSM for state register 'current_state_reg' in module 'sparser'
+INFO: [Synth 8-802] inferred FSM for state register 'current_state_reg' in module 'multiplier'
+INFO: [Synth 8-802] inferred FSM for state register 'current_state_reg' in module 'circ_buf__parameterized0'
+INFO: [Synth 8-802] inferred FSM for state register 'current_state_reg' in module 'sparser__parameterized0'
+INFO: [Synth 8-802] inferred FSM for state register 'current_state_reg' in module 'multiplier__parameterized0'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                   RESET |                               00 |                               00
+                    READ |                               01 |                               01
+                   WRITE |                               10 |                               10
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'current_state_reg' using encoding 'sequential' in module 'circ_buf'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                   RESET |                          0000001 |                              000
+                    IDLE |                          0000010 |                              001
+                   START |                          0000100 |                              010
+              WAIT_WRITE |                          0001000 |                              011
+       CALCULATE_ADDRESS |                          0010000 |                              100
+                    READ |                          0100000 |                              101
+                    DONE |                          1000000 |                              110
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'current_state_reg' using encoding 'one-hot' in module 'sparser'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                   RESET |                              000 |                              000
+                    IDLE |                              001 |                              001
+                   START |                              010 |                              010
+             WAIT_CYCLES |                              011 |                              011
+                LOAD_ACC |                              100 |                              100
+                MULTIPLY |                              101 |                              101
+                    DONE |                              110 |                              110
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'current_state_reg' using encoding 'sequential' in module 'multiplier'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                   RESET |                               00 |                               00
+                    READ |                               01 |                               01
+                   WRITE |                               10 |                               10
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'current_state_reg' using encoding 'sequential' in module 'circ_buf__parameterized0'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                   RESET |                          0000001 |                              000
+                    IDLE |                          0000010 |                              001
+                   START |                          0000100 |                              010
+              WAIT_WRITE |                          0001000 |                              011
+       CALCULATE_ADDRESS |                          0010000 |                              100
+                    READ |                          0100000 |                              101
+                    DONE |                          1000000 |                              110
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'current_state_reg' using encoding 'one-hot' in module 'sparser__parameterized0'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                   RESET |                          0000001 |                              000
+                    IDLE |                          0000010 |                              001
+                   START |                          0000100 |                              010
+             WAIT_CYCLES |                          0001000 |                              011
+                LOAD_ACC |                          0010000 |                              100
+                MULTIPLY |                          0100000 |                              101
+                    DONE |                          1000000 |                              110
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'current_state_reg' using encoding 'one-hot' in module 'multiplier__parameterized0'
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:14 ; elapsed = 00:00:15 . Memory (MB): peak = 2435.102 ; gain = 709.617 ; free physical = 181 ; free virtual = 3340
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start RTL Component Statistics 
+---------------------------------------------------------------------------------
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input   55 Bit       Adders := 2     
+	   2 Input   38 Bit       Adders := 2     
+	   2 Input   18 Bit       Adders := 1     
+	   2 Input   14 Bit       Adders := 1     
+	   2 Input   13 Bit       Adders := 2     
+	   2 Input    8 Bit       Adders := 4     
+	   2 Input    7 Bit       Adders := 7     
+	   2 Input    6 Bit       Adders := 2     
+	   2 Input    2 Bit       Adders := 4     
++---Registers : 
+	               55 Bit    Registers := 4     
+	               48 Bit    Registers := 2     
+	               38 Bit    Registers := 4     
+	               32 Bit    Registers := 8     
+	               16 Bit    Registers := 14    
+	               13 Bit    Registers := 4     
+	                8 Bit    Registers := 2     
+	                7 Bit    Registers := 11    
+	                6 Bit    Registers := 2     
+	                2 Bit    Registers := 4     
+	                1 Bit    Registers := 23    
++---Multipliers : 
+	              16x32  Multipliers := 2     
++---Muxes : 
+	   7 Input   55 Bit        Muxes := 4     
+	   7 Input   48 Bit        Muxes := 2     
+	   7 Input   38 Bit        Muxes := 4     
+	   7 Input   32 Bit        Muxes := 4     
+	   3 Input   32 Bit        Muxes := 4     
+	   3 Input   17 Bit        Muxes := 2     
+	   3 Input   16 Bit        Muxes := 1     
+	   7 Input   16 Bit        Muxes := 6     
+	   2 Input   16 Bit        Muxes := 2     
+	   2 Input   14 Bit        Muxes := 1     
+	   3 Input   13 Bit        Muxes := 2     
+	   7 Input   13 Bit        Muxes := 2     
+	   7 Input    8 Bit        Muxes := 2     
+	   7 Input    7 Bit        Muxes := 12    
+	   2 Input    7 Bit        Muxes := 17    
+	   3 Input    7 Bit        Muxes := 4     
+	   7 Input    6 Bit        Muxes := 2     
+	   2 Input    6 Bit        Muxes := 2     
+	   7 Input    3 Bit        Muxes := 2     
+	   2 Input    3 Bit        Muxes := 6     
+	   3 Input    2 Bit        Muxes := 3     
+	   2 Input    2 Bit        Muxes := 6     
+	   7 Input    2 Bit        Muxes := 4     
+	   3 Input    1 Bit        Muxes := 12    
+	   7 Input    1 Bit        Muxes := 35    
+---------------------------------------------------------------------------------
+Finished RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Part Resource Summary
+---------------------------------------------------------------------------------
+Part Resources:
+DSPs: 66 (col length:40)
+BRAMs: 100 (col length: RAMB18 40 RAMB36 20)
+---------------------------------------------------------------------------------
+Finished Part Resource Summary
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Cross Boundary and Area Optimization
+---------------------------------------------------------------------------------
+DSP Report: Generating DSP product0, operation Mode is: A*B.
+DSP Report: operator product0 is absorbed into DSP product0.
+DSP Report: Generating DSP product0, operation Mode is: A*B.
+DSP Report: operator product0 is absorbed into DSP product0.
+DSP Report: operator product0 is absorbed into DSP product0.
+DSP Report: Generating DSP product0, operation Mode is: (PCIN>>17)+A*B.
+DSP Report: operator product0 is absorbed into DSP product0.
+DSP Report: operator product0 is absorbed into DSP product0.
+DSP Report: Generating DSP product0, operation Mode is: A*B.
+DSP Report: operator product0 is absorbed into DSP product0.
+DSP Report: Generating DSP product0, operation Mode is: A*B.
+DSP Report: operator product0 is absorbed into DSP product0.
+DSP Report: operator product0 is absorbed into DSP product0.
+DSP Report: Generating DSP product0, operation Mode is: (PCIN>>17)+A*B.
+DSP Report: operator product0 is absorbed into DSP product0.
+DSP Report: operator product0 is absorbed into DSP product0.
+WARNING: [Synth 8-7129] Port x_clk in module branch is either unconnected or has no load
+---------------------------------------------------------------------------------
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:19 ; elapsed = 00:00:20 . Memory (MB): peak = 2435.102 ; gain = 709.617 ; free physical = 127 ; free virtual = 3284
+---------------------------------------------------------------------------------
+ Sort Area is  product0_2 : 0 0 : 2759 5302 : Used 1 time 0
+ Sort Area is  product0_2 : 0 1 : 2543 5302 : Used 1 time 0
+ Sort Area is  product0_6 : 0 0 : 2759 4654 : Used 1 time 0
+ Sort Area is  product0_6 : 0 1 : 1895 4654 : Used 1 time 0
+ Sort Area is  product0_0 : 0 0 : 1937 1937 : Used 1 time 0
+ Sort Area is  product0_5 : 0 0 : 1937 1937 : Used 1 time 0
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+Distributed RAM: Preliminary Mapping Report (see note below)
++--------------------+---------------+----------------+----------------------+--------------------------------+
+|Module Name         | RTL Object    | Inference      | Size (Depth x Width) | Primitives                     | 
++--------------------+---------------+----------------+----------------------+--------------------------------+
+|x_buf/uut           | ram_block_reg | User Attribute | 8 K x 16             | RAM64X1S x 16 RAM256X1S x 400  | 
+|branch:/VTx/VT_w    | ram_block_reg | User Attribute | 64 x 16              | RAM64X1S x 16                  | 
+|branch:/u_buf/uut   | ram_block_reg | User Attribute | 128 x 32             | RAM64X1S x 64                  | 
+|branch:/US_VTX/VT_w | ram_block_reg | User Attribute | 128 x 16             | RAM64X1S x 32                  | 
+|branch:/VTx/VT_w    | ram_block_reg | User Attribute | 64 x 16              | RAM64X1S x 16                  | 
+|branch:/u_buf/uut   | ram_block_reg | User Attribute | 128 x 32             | RAM64X1S x 64                  | 
+|branch:/US_VTX/VT_w | ram_block_reg | User Attribute | 128 x 16             | RAM64X1S x 32                  | 
++--------------------+---------------+----------------+----------------------+--------------------------------+
+
+Note: The table above is a preliminary report that shows the Distributed RAMs at the current stage of the synthesis flow. Some Distributed RAMs may be reimplemented as non Distributed RAM primitives later in the synthesis flow. Multiple instantiated RAMs are reported only once.
+
+DSP: Preliminary Mapping Report (see note below. The ' indicates corresponding REG is set)
++------------+----------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|Module Name | DSP Mapping    | A Size | B Size | C Size | D Size | P Size | AREG | BREG | CREG | DREG | ADREG | MREG | PREG | 
++------------+----------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|multiplier  | A*B            | 16     | 16     | -      | -      | 32     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|multiplier  | A*B            | 18     | 16     | -      | -      | 48     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|multiplier  | (PCIN>>17)+A*B | 16     | 15     | -      | -      | 48     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|multiplier  | A*B            | 16     | 16     | -      | -      | 32     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|multiplier  | A*B            | 18     | 16     | -      | -      | 48     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|multiplier  | (PCIN>>17)+A*B | 16     | 15     | -      | -      | 31     | 0    | 0    | -    | -    | -     | 0    | 0    | 
++------------+----------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+
+Note: The table above is a preliminary report that shows the DSPs inferred at the current stage of the synthesis flow. Some DSP may be reimplemented as non DSP primitives later in the synthesis flow. Multiple instantiated DSPs are reported only once.
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying XDC Timing Constraints
+---------------------------------------------------------------------------------
+WARNING: [Synth 8-681] value '1000000000.0ps' out of range, cropping to '214748368.0ps' [/home/caio/Documents/Mestrado/SVD_FPGA/constraints/Zybo-Z7-Master.xdc:10]
+WARNING: [Synth 8-681] value '500000000.0ps' out of range, cropping to '214748368.0ps' [/home/caio/Documents/Mestrado/SVD_FPGA/constraints/Zybo-Z7-Master.xdc:10]
+WARNING: [Synth 8-681] value '1000000000.0ps' out of range, cropping to '214748368.0ps' [/home/caio/Documents/Mestrado/SVD_FPGA/constraints/Zybo-Z7-Master.xdc:10]
+WARNING: [Synth 8-681] value '500000000.0ps' out of range, cropping to '214748368.0ps' [/home/caio/Documents/Mestrado/SVD_FPGA/constraints/Zybo-Z7-Master.xdc:10]
+---------------------------------------------------------------------------------
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:25 ; elapsed = 00:00:26 . Memory (MB): peak = 2538.102 ; gain = 812.617 ; free physical = 146 ; free virtual = 3004
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Timing Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:00:26 ; elapsed = 00:00:27 . Memory (MB): peak = 2577.148 ; gain = 851.664 ; free physical = 200 ; free virtual = 2935
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+Distributed RAM: Final Mapping Report
++--------------------+---------------+----------------+----------------------+--------------------------------+
+|Module Name         | RTL Object    | Inference      | Size (Depth x Width) | Primitives                     | 
++--------------------+---------------+----------------+----------------------+--------------------------------+
+|x_buf/uut           | ram_block_reg | User Attribute | 8 K x 16             | RAM64X1S x 16 RAM256X1S x 400  | 
+|branch:/VTx/VT_w    | ram_block_reg | User Attribute | 64 x 16              | RAM64X1S x 16                  | 
+|branch:/u_buf/uut   | ram_block_reg | User Attribute | 128 x 32             | RAM64X1S x 64                  | 
+|branch:/US_VTX/VT_w | ram_block_reg | User Attribute | 128 x 16             | RAM64X1S x 32                  | 
+|branch:/VTx/VT_w    | ram_block_reg | User Attribute | 64 x 16              | RAM64X1S x 16                  | 
+|branch:/u_buf/uut   | ram_block_reg | User Attribute | 128 x 32             | RAM64X1S x 64                  | 
+|branch:/US_VTX/VT_w | ram_block_reg | User Attribute | 128 x 16             | RAM64X1S x 32                  | 
++--------------------+---------------+----------------+----------------------+--------------------------------+
+
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:00:27 ; elapsed = 00:00:29 . Memory (MB): peak = 2577.148 ; gain = 851.664 ; free physical = 149 ; free virtual = 2886
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished IO Insertion : Time (s): cpu = 00:00:31 ; elapsed = 00:00:33 . Memory (MB): peak = 2743.961 ; gain = 1018.477 ; free physical = 321 ; free virtual = 2806
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Instances
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Instances : Time (s): cpu = 00:00:31 ; elapsed = 00:00:33 . Memory (MB): peak = 2743.961 ; gain = 1018.477 ; free physical = 321 ; free virtual = 2806
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:31 ; elapsed = 00:00:33 . Memory (MB): peak = 2743.961 ; gain = 1018.477 ; free physical = 314 ; free virtual = 2806
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Writing Synthesis Report
+---------------------------------------------------------------------------------
+
+DSP Final Report (the ' indicates corresponding REG is set)
++------------+--------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|Module Name | DSP Mapping  | A Size | B Size | C Size | D Size | P Size | AREG | BREG | CREG | DREG | ADREG | MREG | PREG | 
++------------+--------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|multiplier  | A*B          | 30     | 18     | -      | -      | 32     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|multiplier  | A*B          | 17     | 18     | -      | -      | 48     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|multiplier  | PCIN>>17+A*B | 30     | 18     | -      | -      | 31     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|multiplier  | A*B          | 30     | 18     | -      | -      | 32     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|multiplier  | A*B          | 17     | 18     | -      | -      | 48     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|multiplier  | PCIN>>17+A*B | 30     | 18     | -      | -      | 31     | 0    | 0    | -    | -    | -     | 0    | 0    | 
++------------+--------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+
+
+Report BlackBoxes: 
++-+--------------+----------+
+| |BlackBox name |Instances |
++-+--------------+----------+
++-+--------------+----------+
+
+Report Cell Usage: 
++------+----------+------+
+|      |Cell      |Count |
++------+----------+------+
+|1     |BUFG      |     1|
+|2     |CARRY4    |    80|
+|3     |DSP48E1   |     6|
+|4     |LUT1      |    49|
+|5     |LUT2      |   791|
+|6     |LUT3      |   397|
+|7     |LUT4      |    81|
+|8     |LUT5      |    64|
+|9     |LUT6      |   254|
+|10    |MUXF7     |    48|
+|11    |MUXF8     |    16|
+|12    |RAM256X1S |   400|
+|13    |RAM64X1S  |   240|
+|14    |FDCE      |   942|
+|15    |FDPE      |     8|
+|16    |FDRE      |   160|
+|17    |IBUF      |    45|
+|18    |OBUF      |    18|
++------+----------+------+
+---------------------------------------------------------------------------------
+Finished Writing Synthesis Report : Time (s): cpu = 00:00:31 ; elapsed = 00:00:33 . Memory (MB): peak = 2743.961 ; gain = 1018.477 ; free physical = 314 ; free virtual = 2806
+---------------------------------------------------------------------------------
+Synthesis finished with 0 errors, 0 critical warnings and 5 warnings.
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:30 ; elapsed = 00:00:31 . Memory (MB): peak = 2743.961 ; gain = 907.703 ; free physical = 298 ; free virtual = 2802
+Synthesis Optimization Complete : Time (s): cpu = 00:00:31 ; elapsed = 00:00:33 . Memory (MB): peak = 2743.969 ; gain = 1018.477 ; free physical = 298 ; free virtual = 2803
+INFO: [Project 1-571] Translating synthesized netlist
+Netlist sorting complete. Time (s): cpu = 00:00:00.03 ; elapsed = 00:00:00.03 . Memory (MB): peak = 2743.969 ; gain = 0.000 ; free physical = 443 ; free virtual = 2962
+INFO: [Netlist 29-17] Analyzing 790 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Parsing XDC File [/home/caio/Documents/Mestrado/SVD_FPGA/constraints/Zybo-Z7-Master.xdc]
+Finished Parsing XDC File [/home/caio/Documents/Mestrado/SVD_FPGA/constraints/Zybo-Z7-Master.xdc]
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2799.988 ; gain = 0.000 ; free physical = 370 ; free virtual = 2948
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 640 instances were transformed.
+  RAM256X1S => RAM256X1S (MUXF7(x2), MUXF8, RAMS64E(x4)): 400 instances
+  RAM64X1S => RAM64X1S (RAMS64E): 240 instances
+
+Synth Design complete | Checksum: 76f1a577
+INFO: [Common 17-83] Releasing license: Synthesis
+56 Infos, 6 Warnings, 0 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+synth_design: Time (s): cpu = 00:00:40 ; elapsed = 00:00:41 . Memory (MB): peak = 2800.023 ; gain = 1179.836 ; free physical = 336 ; free virtual = 2955
+INFO: [Common 17-2834] synth_design peak Physical Memory [PSS] (MB): overall = 1627.194; main = 1587.393; forked = 254.219
+INFO: [Common 17-2834] synth_design peak Virtual Memory [VSS] (MB): overall = 3623.371; main = 2799.992; forked = 994.219
+# report_timing_summary -file $OUT_DIR/timing_synth.rpt
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -2, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 8 CPUs
+report_timing_summary: Time (s): cpu = 00:00:11 ; elapsed = 00:00:08 . Memory (MB): peak = 2800.023 ; gain = 0.000 ; free physical = 1552 ; free virtual = 4488
+# report_utilization    -file $OUT_DIR/utilization_synth.rpt
+# write_checkpoint -force $OUT_DIR/post_synth.dcp
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Write ShapeDB Complete: Time (s): cpu = 00:00:00.04 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2832.004 ; gain = 0.000 ; free physical = 1550 ; free virtual = 4489
+INFO: [Common 17-1381] The checkpoint '/home/caio/Documents/Mestrado/SVD_FPGA/work/output/post_synth.dcp' has been generated.
+# puts "Synthesis done."
+Synthesis done.
+INFO: [Common 17-206] Exiting Vivado at Tue Dec  8 22:37:58 2026...

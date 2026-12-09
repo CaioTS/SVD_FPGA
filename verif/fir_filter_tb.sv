@@ -1,4 +1,5 @@
 `timescale 1ns/1ps
+`include "../weights/fir_scaling.svh"   // FIR_OUT_SHIFT, generated with the weights
 
 module fir_filter_tb;
 
@@ -9,6 +10,7 @@ module fir_filter_tb;
     parameter B     = 2;
     parameter C     = 80;
     parameter R     = 80;
+    parameter OUT_SHIFT = `FIR_OUT_SHIFT;
 
     // ─────────────────────────────────────────────
     // DUT Signals
@@ -19,6 +21,7 @@ module fir_filter_tb;
     reg x_clk_en;
     reg  signed [WIDTH-1:0]     x;
     wire signed [WIDTH-1:0]     y;
+    wire                        y_sat;
 
     integer idx;
     integer cycle_cnt;
@@ -49,7 +52,8 @@ module fir_filter_tb;
         .WIDTH(WIDTH),
         .B(B),
         .C(C),
-        .R(R)
+        .R(R),
+        .OUT_SHIFT(OUT_SHIFT)
         )
          dut (
         .clk   (clk),
@@ -58,6 +62,7 @@ module fir_filter_tb;
         .x     (x),
         .y     (y),
         .y_done(y_done),
+        .y_sat (y_sat),
 
         .load_weight(load_weight),
         .weight(weight),
@@ -113,7 +118,9 @@ module fir_filter_tb;
         input [WIDTH-1:0] sample;
         begin
             @(posedge x_clk);
-            x = sample;
+            // samples.hex is 8-bit: place it in the top byte so it is a
+            // full-scale, correctly signed WIDTH-bit sample
+            x = {sample[7:0], {(WIDTH-8){1'b0}}};
             $display("[%0t] Input x = %0d (0x%02h)", $time, sample, sample);
         end
     endtask
@@ -150,14 +157,16 @@ logic ignore_first_sample;
             $display("ERROR: could not open results.txt");
             $finish;
         end
-        $fdisplay(fd, "idx, x, y, cycle_cnt");  // CSV header
+        $fdisplay(fd, "idx, x, y, cycle_cnt, sat");  // CSV header
     end
 
-    always @(posedge y_done) begin
+    // Sample on the clock edge after y_done rises: y and y_done are updated by the
+    // same edge, so reading y at posedge y_done is a simulation race.
+    always @(posedge clk) if (y_done) begin
         if (!load_weight) begin
             if (!ignore_first_sample) ignore_first_sample = 1;
             else begin $display("Output y = %d  (x = %d)", y, sample_mem[sample_idx - 1]);
-                $fdisplay(fd, "%0d, %0d, %0d ,%0d", sample_idx - 1, sample_mem[sample_idx - 1], y, cycle_cnt);
+                $fdisplay(fd, "%0d, %0d, %0d ,%0d, %0d", sample_idx - 1, $signed(sample_mem[sample_idx - 1][7:0]), y, cycle_cnt, y_sat);
             end
             sample_idx <= sample_idx + 1;
         end

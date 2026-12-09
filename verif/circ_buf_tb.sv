@@ -39,10 +39,27 @@ module circ_buf_tb;
     // ─── Shadow memory & write pointer ─────────────────────────────────────────
     logic [WIDTH-1:0] expected_mem [0:DEPTH-1];
     int unsigned      write_count;
+    int               total_errors = 0;
+
+    // ─── Check : write pointer ─────────────────────────────────────────────────
+    // After each committed write the DUT pointer must equal write_count mod DEPTH.
+    // This exercises the compare-and-wrap at DEPTH-1 -> 0 (DEPTH = 10 is not a
+    // power of two, so a wrong wrap would show up here).
+    task automatic check_wr_ptr();
+        if (wr_ptr !== $clog2(DEPTH)'(write_count % DEPTH)) begin
+            $display("  [%0t]   PTR MISMATCH : wr_ptr=%0d  expected=%0d",
+                     $time, wr_ptr, write_count % DEPTH);
+            total_errors++;
+        end
+    endtask
 
     // ─── Task : apply_reset ────────────────────────────────────────────────────
     // reset is active-LOW in the module (posedge clk or negedge rst_n),
     // so we pulse it low for one cycle then release high.
+    // After release circ_buf stays in its RESET state for DEPTH cycles, writing
+    // 0 to every address, and ignores wr_en meanwhile. We must wait for that
+    // clear to finish before the first write, otherwise the first writes are
+    // lost and the shadow memory gets out of step with the DUT pointer.
     task automatic apply_reset();
         $display("[%0t] >> RESET asserted", $time);
         @(negedge clk);          // change on negedge to avoid setup violations
@@ -53,9 +70,10 @@ module circ_buf_tb;
         @(negedge clk);
         reset       = 1;         // release
         write_count = 0;
-        @(posedge clk);      // let FSM settle into READ state
-        @(posedge clk); #1;
-        $display("[%0t] >> RESET released", $time);
+        repeat (DEPTH + 2) @(posedge clk);   // RESET clear (DEPTH cycles) + settle into READ
+        #1;
+        $display("[%0t] >> RESET released, internal clear done", $time);
+        check_wr_ptr();                      // must be 0
     endtask
 
     // ─── Task : clear_memory ───────────────────────────────────────────────────
@@ -74,6 +92,7 @@ module circ_buf_tb;
             @(posedge clk); #1;   // READ  → WRITE transition
             @(posedge clk); #1;   // WRITE → READ  transition (RAM write committed)
             wr_en = 0;
+            check_wr_ptr();
         end
         $display("[%0t] >> CLEAR MEMORY done", $time);
     endtask
@@ -93,6 +112,7 @@ module circ_buf_tb;
             write_count++;
             @(posedge clk); #1;  // READ  → WRITE  (transition)
             @(posedge clk); #1;   // WRITE → READ   (RAM committed)
+            check_wr_ptr();
             $display("  [%0t]   wrote [addr=%0d] <= 0x%02h",
              $time, (write_count-1) % DEPTH, wdata);
 end
@@ -124,6 +144,7 @@ end
                 $display("  [%0t]   OK      addr=%0d : 0x%02h", $time, addr, got);
             end
         end
+        total_errors += errors;
         if (errors == 0)
             $display("[%0t] >> READ ALL (%s) PASSED", $time, tag);
         else
@@ -144,6 +165,7 @@ end
             @(posedge clk); #1;   // READ  → WRITE
             @(posedge clk); #1;   // WRITE → READ  (committed)
             wr_en = 0;
+            check_wr_ptr();
             $display("  [%0t]   wrote [addr=%0d] <= 0x%02h",
                      $time, (write_count-1) % DEPTH, wdata);
         end
@@ -160,6 +182,11 @@ end
 
         apply_reset();
 
+        // Pre-fill with non-zero data first, so that "after clear" really tests
+        // the clear writes (the reset alone already leaves the memory at 0)
+        sequential_write(8'hF0);
+        read_all_memory("after pre-fill");
+
         clear_memory();
         read_all_memory("after clear");
 
@@ -169,7 +196,8 @@ end
         burst_write(5, 8'h55);
         read_all_memory("after burst-5 write");
 
-        $display("\n[%0t] *** SIMULATION COMPLETE ***\n", $time);
+        $display("\n[%0t] *** SIMULATION COMPLETE: %s (%0d error(s)) ***\n", $time,
+                 (total_errors == 0) ? "PASS" : "FAIL", total_errors);
         $finish;
     end
 

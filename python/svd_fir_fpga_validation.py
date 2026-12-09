@@ -15,6 +15,8 @@ from aux_functions import (
     FIRSVDFilterPy, gen_wsec_wfbk_filters, quantize_matrix, weights_to_hex,
     matrix_to_sv_hex, write_hex, plot_fft_onesided, plot_phase_onesided,
     plot_paired_branches_fft, plot_cumulative_branches_fft,
+    read_hex_signed, linf_svd_shifts, linf_fir_shift, write_scaling_svh,
+    svd_fixed_point_model, fir_fixed_point_model, datapath_snr_db,
 )
 
 # %%
@@ -263,6 +265,22 @@ weights_to_hex(Us_q[1, :], "../weights/B1US_weights.hex", width=8, quant=True)
 
 # %%
 # =============================================================================
+# FIXED-POINT SCALING (L-INFINITY) — SVD
+# =============================================================================
+# Output shift of each RTL stage, chosen so that a full-scale sinusoid at the
+# worst-case frequency does not saturate (see linf_svd_shifts). Written to
+# weights/svd_scaling.svh, which svd_filter_tb.sv includes. Re-run this cell
+# every time the weights change.
+
+SVD_WIDTH = 8
+s_vt, s_us, scale_info = linf_svd_shifts(Vt_q, Us_q, R=Us_q.shape[1], width=SVD_WIDTH)
+print(f"OUT_SHIFT_VT = {s_vt}, OUT_SHIFT_US = {s_us}\n{scale_info}")
+write_scaling_svh("../weights/svd_scaling.svh",
+                  {"SVD_WIDTH": SVD_WIDTH, "SVD_OUT_SHIFT_VT": s_vt, "SVD_OUT_SHIFT_US": s_us},
+                  f"L-infinity scaling (WIDTH = {SVD_WIDTH}, V_WIDTH = {2*SVD_WIDTH}, R = {Us_q.shape[1]})")
+
+# %%
+# =============================================================================
 # WEIGHT HEX FILE GENERATION — PLAIN FIR (BASELINE)
 # =============================================================================
 # Generates the full FIR weight file for the baseline (non-SVD) FPGA filter.
@@ -281,6 +299,12 @@ fig.show()
 
 matrix_to_sv_hex(FIR_w, "W")
 weights_to_hex(FIR_w, "../weights/FIR_weights.hex", width=16)
+
+# FIR output shift (L-infinity), read back from the hex file so it matches the RTL
+fir_q = read_hex_signed("../weights/FIR_weights.hex", 16)
+write_scaling_svh("../weights/fir_scaling.svh",
+                  {"FIR_WIDTH": 16, "FIR_OUT_SHIFT": linf_fir_shift(fir_q, 16)},
+                  "L-infinity scaling for FIR_weights.hex (WIDTH = 16)")
 
 # %%
 # =============================================================================
@@ -325,7 +349,7 @@ print(f"Num cycles per operation compression FIR w/4DSP: {100*df_fir["cycle_cnt"
 # =============================================================================
 # FPGA OUTPUT COMPARISON
 # =============================================================================
-# Compare IMPULSE, HARMONIC and CHIRP TESTS (Fine tune for GUARD and offset)
+# Compare IMPULSE, HARMONIC and CHIRP TESTS
 df_imp = pd.read_csv("../work/SVD_results_impulse.txt", skipinitialspace=True)
 df_harmonic = pd.read_csv("../work/SVD_results_harmonic.txt", skipinitialspace=True)
 df_chirp = pd.read_csv("../work/SVD_results_chirp.txt", skipinitialspace=True)
@@ -475,3 +499,36 @@ plot_fft_onesided(y , fs , "FFT- SVD 6 Branches")
 # %%
 plot_cumulative_branches_fft(svd_stack_outs_fbk, fs=fs)           # 1, 1+2, 1+2+3, ...
 # %%
+
+# %%
+# =============================================================================
+# FIXED-POINT DATAPATH CHECK — BIT-EXACT MODEL AND SNR
+# =============================================================================
+# 1) The RTL output must equal svd_fixed_point_model / fir_fixed_point_model
+#    exactly (same rounding, shifts and saturation).
+# 2) SNR of the RTL output against infinite-precision arithmetic with the same
+#    quantized weights: measures only the datapath (scaling/rounding) error.
+
+R_svd = Us_q.shape[1]
+VT_hw = np.vstack([read_hex_signed(f"../weights/B{b}VT_weights.hex", 8) for b in range(2)])
+US_hw = np.vstack([read_hex_signed(f"../weights/B{b}US_weights.hex", 8) for b in range(2)])
+for stim in ["impulse", "harmonic", "chirp", "harmonic_dec"]:
+    path = f"../work/SVD_results_{stim}.txt"
+    if not os.path.exists(path):
+        print(f"{stim:13s} (no {path})")
+        continue
+    df_hw = pd.read_csv(path, skipinitialspace=True)
+    x_int = read_hex_signed(f"{stim}.hex", 8)[:len(df_hw)]
+    y_m, sat_m, y_ex = svd_fixed_point_model(x_int, VT_hw, US_hw, R_svd, 8, s_vt, s_us)
+    print(f"{stim:13s} bit-exact {np.sum(df_hw['y'].values == y_m)}/{len(y_m)}  "
+          f"sat {int(df_hw['sat'].sum())}  SNR {datapath_snr_db(y_ex, df_hw['y'].values):.2f} dB")
+
+if os.path.exists("../work/FIR_results.txt"):
+    df_f = pd.read_csv("../work/FIR_results.txt", skipinitialspace=True, dtype=str)
+    df_f = df_f[df_f["idx"] != "-1"]                      # first line is a TB artifact
+    idx = df_f["idx"].astype(int).values
+    x_int = read_hex_signed("samples.hex", 8) * 256       # TB puts the 8-bit sample in the top byte
+    y_m, sat_m, y_ex = fir_fixed_point_model(x_int, fir_q, 16, linf_fir_shift(fir_q, 16))
+    y_f = df_f["y"].astype(int).values
+    print(f"FIR           bit-exact {np.sum(y_f == y_m[idx])}/{len(idx)}  "
+          f"SNR {datapath_snr_db(y_ex[idx], y_f):.2f} dB")

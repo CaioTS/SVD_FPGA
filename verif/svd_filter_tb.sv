@@ -1,4 +1,5 @@
 `timescale 1ns/1ps
+`include "../weights/svd_scaling.svh"   // SVD_OUT_SHIFT_VT/US, generated with the weights
 
 typedef enum logic [1:0] {
     IMPULSE = 2'd0,
@@ -19,6 +20,8 @@ module svd_filter_tb;
     parameter B     = 2;
     parameter C     = 64;
     parameter R     = 101;
+    parameter OUT_SHIFT_VT = `SVD_OUT_SHIFT_VT;
+    parameter OUT_SHIFT_US = `SVD_OUT_SHIFT_US;
 
     // ─────────────────────────────────────────────
     // DUT Signals
@@ -29,6 +32,7 @@ module svd_filter_tb;
     reg x_clk_en;
     reg  signed [WIDTH-1:0]     x;
     wire signed [WIDTH-1:0]     y;
+    wire                        y_sat;
 
     integer idx;
     integer cycle_cnt;
@@ -60,7 +64,9 @@ module svd_filter_tb;
         .WIDTH(WIDTH),
         .B(B),
         .C(C),
-        .R(R)
+        .R(R),
+        .OUT_SHIFT_VT(OUT_SHIFT_VT),
+        .OUT_SHIFT_US(OUT_SHIFT_US)
         )
     dut (
         .clk   (clk),
@@ -69,6 +75,7 @@ module svd_filter_tb;
         .x     (x),
         .y     (y),
         .y_done(y_done),
+        .y_sat (y_sat),
 
         .load_weight(load_weight),
         .weight(weight),
@@ -221,15 +228,17 @@ logic [WIDTH-1:0] sample_mem [0:N_SAMPLES-1];
             $display("ERROR: could not open results.txt");
             $finish;
         end
-        $fdisplay(fd, "idx, x, y, cycle_cnt"); 
+        $fdisplay(fd, "idx, x, y, cycle_cnt, sat"); 
 
 
     end
 
-    always @(posedge y_done) begin
+    // Sample on the clock edge after y_done rises: y and y_done are updated by the
+    // same edge, so reading y at posedge y_done is a simulation race.
+    always @(posedge clk) if (y_done) begin
         
         $display("Output y = %d  (x = %d)", y, sample_mem[sample_idx]);
-        $fdisplay(fd, "%0d, %0d, %0d ,%0d", sample_idx, sample_mem[sample_idx], y, cycle_cnt);
+        $fdisplay(fd, "%0d, %0d, %0d ,%0d, %0d", sample_idx, $signed(sample_mem[sample_idx]), y, cycle_cnt, y_sat);
         sample_idx <= sample_idx + 1;
     end
 
@@ -252,6 +261,9 @@ logic [WIDTH-1:0] sample_mem [0:N_SAMPLES-1];
         $dumpvars(0);
 
         $display("===== SVD Filter Testbench Start =====");
+        $display("OUT_SHIFT_VT = %0d, OUT_SHIFT_US = %0d", OUT_SHIFT_VT, OUT_SHIFT_US);
+        if (`SVD_WIDTH != WIDTH)
+            $display("WARNING: svd_scaling.svh was generated for WIDTH = %0d, TB uses %0d", `SVD_WIDTH, WIDTH);
 
         // ── Test 1: Reset Behaviour ──────────────
         $display("\n[TEST 1] Reset check");

@@ -3,13 +3,18 @@ module multiplier #(
     parameter X_WIDTH = 8,
     parameter W_WIDTH = 8,
     parameter Y_WIDTH = 8,
-    parameter GUARD = $clog2(N)    // log2(N) guard bits to prevent accumulator overflow
+    // Output scaling: Y = saturate(round(acc / 2^OUT_SHIFT)).
+    // The accumulator is always full precision (X_WIDTH + W_WIDTH + $clog2(N) bits,
+    // cannot overflow); OUT_SHIFT only selects which bits go to Y. It is computed
+    // offline from the coefficients (L-infinity scaling, python/aux_functions.py).
+    parameter OUT_SHIFT = 0
 )(
     input  logic                    clk,
     input  logic                    rst_n,
     input  logic                    start,
     input  logic signed [X_WIDTH-1:0]        X,            // Input sample — hold stable for full computation
-    output logic signed [Y_WIDTH-1:0]        Y,            // Filter output (upper WIDTH bits of accumulator)
+    output logic signed [Y_WIDTH-1:0]        Y,            // Rounded, saturated output (valid from calc_done)
+    output logic                    sat,          // 1 when Y was saturated (valid from calc_done)
     output logic                    calc_done,
 
     input load_weight,
@@ -27,8 +32,11 @@ module multiplier #(
     logic signed [W_WIDTH -1:  0]  a_reg;
     logic signed [X_WIDTH -1 : 0]  x_reg;
     logic signed [(X_WIDTH + W_WIDTH)-1:0]     product;
-    logic signed [(X_WIDTH + W_WIDTH + GUARD) -1:0] accumulator;
-    logic signed [(X_WIDTH + W_WIDTH + GUARD) -1:0] y_reg;
+    localparam ACC_W = X_WIDTH + W_WIDTH + $clog2(N);   // full precision, no overflow
+    // Round half up: the accumulator starts at 2^(OUT_SHIFT-1) (0 when OUT_SHIFT = 0)
+    localparam logic [ACC_W-1:0] HALF = ({{(ACC_W-1){1'b0}}, 1'b1} << OUT_SHIFT) >> 1;
+    logic signed [ACC_W-1:0] accumulator;
+    logic signed [ACC_W-1:0] y_reg;
     // -------------------------------------------------------------------------
     // State encoding
     // -------------------------------------------------------------------------
@@ -104,7 +112,7 @@ end
                 RESET: begin
                     wait_cnt    <= '0;
                     tap_index   <= '0;
-                    accumulator <= '0;
+                    accumulator <= HALF;
                     product     <= '0;
                     y_reg       <= '0;
                 end
@@ -112,7 +120,7 @@ end
                 IDLE: begin
                     wait_cnt    <= '0;
                     tap_index   <= '0;
-                    accumulator <= '0;
+                    accumulator <= HALF;
                     product     <= '0;
                     x_reg <= '0;
                     a_reg <= '0;  
@@ -150,7 +158,20 @@ end
         end
     end
 
-assign Y = y_reg[(X_WIDTH + W_WIDTH + GUARD) -1 -: Y_WIDTH];
+// -------------------------------------------------------------------------
+// Output: shift by OUT_SHIFT (rounding already added via HALF) and saturate.
+// y_ext is y_reg sign-extended so the slice is valid for any OUT_SHIFT.
+// Overflow <=> the bits above the Y slice (plus Y's sign bit) are not all equal.
+// -------------------------------------------------------------------------
+localparam EXT_W = (ACC_W > OUT_SHIFT + Y_WIDTH) ? ACC_W : OUT_SHIFT + Y_WIDTH;
+logic signed [EXT_W-1:0] y_ext;
+logic [EXT_W-OUT_SHIFT-Y_WIDTH:0] y_top;
+assign y_ext = y_reg;
+assign y_top = y_ext[EXT_W-1 : OUT_SHIFT+Y_WIDTH-1];
+assign sat   = !((&y_top) || !(|y_top));
+assign Y     = !sat          ? y_ext[OUT_SHIFT +: Y_WIDTH] :
+               y_ext[EXT_W-1] ? {1'b1, {(Y_WIDTH-1){1'b0}}}     // most negative
+                              : {1'b0, {(Y_WIDTH-1){1'b1}}};    // most positive
 
 
 assign ram_address = load_weight ? load_weight_addr : tap_index;
